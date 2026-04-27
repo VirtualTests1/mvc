@@ -11,9 +11,10 @@ html {
 }
 
 #root {
-  max-width: 450px;
+  max-width: 600px;
   margin: 2rem auto;
   padding: 0 1rem;
+  position: relative;
 }
 
 form {
@@ -64,19 +65,24 @@ ul {
 
 li {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   padding: 1rem;
   margin-bottom: 1rem;
   background: #f4f4f4;
   border-radius: 4px;
+  gap: 0.5rem;
 }
 
 li span {
   display: inline-block;
   padding: .5rem;
-  width: 250px;
+  min-width: 100px;
+  flex: 1;
   border-radius: 4px;
   border: 2px solid transparent;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 li span:hover {
@@ -89,60 +95,69 @@ li span:focus {
   background: rgba(179, 207, 255, 0.52)
 }
 
-/* Timeline styles */
+/* Timeline styles - Full width */
 .timeline-container {
   display: flex;
-  margin-bottom: 2rem;
-  border: 2px solid #ccc;
-  border-radius: 4px;
+  margin: 0 -1rem 2rem -1rem;
+  border-top: 2px solid #ccc;
+  border-bottom: 2px solid #ccc;
   overflow: hidden;
 }
 
 .timeline-main {
   flex: 1;
   height: 80px;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   position: relative;
   background-color: #f9f9f9;
+  cursor: grab;
+}
+
+.timeline-main:active {
+  cursor: grabbing;
 }
 
 .timeline-track {
   position: relative;
   height: 100%;
   min-width: 100%;
+  will-change: transform;
 }
 
+/* Simplified hour markers - shorter lines */
 .hour-marker {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background-color: #aaa;
+  top: 20px;
+  bottom: 10px;
+  width: 1px;
+  background-color: #888;
   display: flex;
   flex-direction: column;
 }
 
 .hour-label {
   position: absolute;
-  top: 2px;
+  top: -18px;
   left: 4px;
   font-size: 0.8rem;
   color: #555;
   white-space: nowrap;
+  font-weight: 500;
 }
 
-.minute-marker {
+/* Half-hour markers - simplified */
+.half-hour-marker {
   position: absolute;
   top: 30px;
-  bottom: 10px;
+  bottom: 15px;
   width: 1px;
-  background-color: #ddd;
+  background-color: #ccc;
 }
 
+/* Remove old minute/quarter markers */
+.minute-marker,
 .quarter-marker {
-  background-color: #bbb;
-  width: 1px;
+  display: none;
 }
 
 .timeline-controls {
@@ -150,21 +165,30 @@ li span:focus {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 0.5rem;
+  padding: 0.5rem 1rem;
   background-color: #f0f0f0;
-  border-left: 2px solid #ccc;
+  border-left: 1px solid #ccc;
+  min-width: 60px;
 }
 
-.zoom-btn {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  margin: 0.25rem 0;
-  font-size: 1rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
+.zoom-label {
+  font-size: 0.75rem;
+  color: #666;
+  margin-bottom: 0.25rem;
+  text-align: center;
+}
+
+/* Scroll indicator */
+.timeline-main::after {
+  content: '⟵ 滚轮滚动  ⟶';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  color: #999;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 /* Todo bars styles */
@@ -209,7 +233,7 @@ li span:focus {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-/* Todo tooltip styles */
+/* Todo tooltip styles - adapt to list width */
 .todo-tooltip {
   position: fixed;
   background-color: white;
@@ -218,7 +242,8 @@ li span:focus {
   padding: 0.75rem;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
   z-index: 1000;
-  max-width: 300px;
+  width: calc(100% - 2rem);
+  max-width: 560px;
 }
 
 .tooltip-title {
@@ -228,30 +253,40 @@ li span:focus {
   color: #333;
   border-bottom: 1px solid #eee;
   padding-bottom: 0.25rem;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .tooltip-info {
   font-size: 0.85rem;
   color: #555;
   margin: 0.25rem 0;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
-/* Time info styles */
+/* Time info styles - adaptive */
 .time-info {
   display: flex;
   flex-direction: column;
-  margin-left: 1rem;
+  margin-left: 0;
   font-size: 0.8rem;
   color: #666;
+  width: 100%;
+  flex: 1 1 100%;
+  padding-top: 0.5rem;
+  border-top: 1px solid #ddd;
 }
 
 .create-time {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.5rem;
   font-style: italic;
+  word-break: break-word;
 }
 
 .end-time-container {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }

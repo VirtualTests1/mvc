@@ -116,19 +116,18 @@ class View {
     // Create timeline main area (scrollable)
     this.timelineMain = this.createElement('div', 'timeline-main')
     this.timelineTrack = this.createElement('div', 'timeline-track')
+    
+    // Create todo bars container - put inside track so it scrolls with transform
+    this.todoBarsContainer = this.createElement('div', 'todo-bars-container')
+    this.timelineTrack.append(this.todoBarsContainer)
+    
     this.timelineMain.append(this.timelineTrack)
     
-    // Create timeline controls (zoom)
+    // Create timeline controls (zoom with mouse wheel only)
     this.timelineControls = this.createElement('div', 'timeline-controls')
-    this.zoomInBtn = this.createElement('button', 'zoom-btn')
-    this.zoomInBtn.textContent = '+'
-    this.zoomOutBtn = this.createElement('button', 'zoom-btn')
-    this.zoomOutBtn.textContent = '-'
-    this.timelineControls.append(this.zoomOutBtn, this.zoomInBtn)
-    
-    // Create todo bars container
-    this.todoBarsContainer = this.createElement('div', 'todo-bars-container')
-    this.timelineMain.append(this.todoBarsContainer)
+    const zoomLabel = this.createElement('div', 'zoom-label')
+    zoomLabel.textContent = '缩放'
+    this.timelineControls.append(zoomLabel)
     
     // Create tooltip
     this.todoTooltip = this.createElement('div', 'todo-tooltip')
@@ -168,16 +167,11 @@ class View {
       hourLabel.textContent = `${String(hour).padStart(2, '0')}:00`
       hourMarker.append(hourLabel)
       
-      // Create minute markers for each hour
-      for (let minute = 0; minute < 60; minute += Math.max(1, Math.floor(this.zoomLevel / 10))) {
-        const minuteMarker = this.createElement('div', 'minute-marker')
-        minuteMarker.style.left = `${(hour * 60 + minute) * (60 / this.zoomLevel)}px`
-        
-        if (minute % 15 === 0) {
-          minuteMarker.classList.add('quarter-marker')
-        }
-        
-        this.timelineTrack.append(minuteMarker)
+      // Create half-hour markers only (simplified)
+      if (hour < 23) {
+        const halfHourMarker = this.createElement('div', 'half-hour-marker')
+        halfHourMarker.style.left = `${(hour * 60 + 30) * (60 / this.zoomLevel)}px`
+        this.timelineTrack.append(halfHourMarker)
       }
       
       this.timelineTrack.append(hourMarker)
@@ -187,20 +181,16 @@ class View {
     this.timelineTrack.style.width = `${24 * 60 * (60 / this.zoomLevel)}px`
     
     // Update scroll position
-    this.timelineMain.scrollLeft = this.scrollPosition
+    this._updateTrackPosition()
+  }
+
+  _updateTrackPosition() {
+    // Instead of using scroll, use transform for smoother scrolling
+    this.timelineTrack.style.transform = `translateX(-${this.scrollPosition}px)`
   }
 
   _initTimelineListeners() {
-    // Zoom controls
-    this.zoomInBtn.addEventListener('click', () => {
-      this._adjustZoom(0.8)
-    })
-    
-    this.zoomOutBtn.addEventListener('click', () => {
-      this._adjustZoom(1.25)
-    })
-    
-    // Mouse wheel for zoom (on controls area)
+    // Mouse wheel for zoom (on controls area only)
     this.timelineControls.addEventListener('wheel', (event) => {
       event.preventDefault()
       if (event.deltaY < 0) {
@@ -210,19 +200,39 @@ class View {
       }
     })
     
-    // Horizontal scroll
-    this.timelineMain.addEventListener('scroll', () => {
-      this.scrollPosition = this.timelineMain.scrollLeft
+    // Mouse wheel for horizontal scroll (on timeline main area)
+    this.timelineMain.addEventListener('wheel', (event) => {
+      // Only handle scroll if not on controls area
+      if (event.target === this.timelineControls || this.timelineControls.contains(event.target)) {
+        return
+      }
+      
+      event.preventDefault()
+      
+      // Calculate scroll amount based on wheel delta
+      const scrollAmount = event.deltaY * 2
+      const maxScroll = this.timelineTrack.scrollWidth - this.timelineMain.clientWidth
+      
+      this.scrollPosition = Math.max(0, Math.min(maxScroll, this.scrollPosition + scrollAmount))
+      this._updateTrackPosition()
     })
     
     // Hover to show todo bars
-    this.timelineMain.addEventListener('mouseenter', () => {
+    this.timelineMain.addEventListener('mouseenter', (event) => {
+      // Don't show if hovering over controls
+      if (event.target === this.timelineControls || this.timelineControls.contains(event.target)) {
+        return
+      }
       this.todoBarsContainer.style.opacity = '1'
     })
     
-    this.timelineMain.addEventListener('mouseleave', () => {
-      this.todoBarsContainer.style.opacity = '0'
-      this._hideTooltip()
+    this.timelineMain.addEventListener('mouseleave', (event) => {
+      // Check if we're actually leaving the timeline main area
+      const toElement = event.relatedTarget
+      if (!this.timelineMain.contains(toElement)) {
+        this.todoBarsContainer.style.opacity = '0'
+        this._hideTooltip()
+      }
     })
   }
 
